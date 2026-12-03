@@ -1,0 +1,7 @@
+{
+  "name": "ipssi/taskboard-native",
+  "description": "Corrigé TaskBoard PHP natif : TP 1 à 10 et projet final",
+  "license": "proprietary",
+  "require": {"php": "^8.4", "ext-mbstring": "*", "ext-pdo": "*", "ext-pdo_sqlite": "*"},
+  "autoload": {"psr-4": {"App\\": "src/"}}
+}
