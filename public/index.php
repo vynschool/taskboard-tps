@@ -4,11 +4,12 @@ declare(strict_types=1);
 session_start();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
-use App\Task;
 use App\TaskRepository;
+use App\TaskService;
 
 $pdo = require dirname(__DIR__) . '/bootstrap.php';
 $repository = new TaskRepository($pdo);
+$service = new TaskService($repository);
 
 function e(string $value): string
 {
@@ -40,8 +41,7 @@ if ($method === 'POST') {
         } else {
             $oldTitle = $rawTitle;
             try {
-                $task = new Task($rawTitle);
-                $repository->add($task);
+                $service->create($rawTitle);
 
                 header('Location: /', true, 303);
                 exit;
@@ -73,26 +73,39 @@ if ($method === 'POST') {
     }
 }
 
-$tasks = $repository->all();
+$rawStatus = $_GET['status'] ?? 'all';
+if (!is_string($rawStatus)) {
+    http_response_code(400);
+    exit('Paramètre status invalide.');
+}
+
+try {
+    $tasks = $service->list($rawStatus);
+    $status = $rawStatus;
+} catch (InvalidArgumentException $exception) {
+    http_response_code(400);
+    exit($exception->getMessage());
+}
 ?>
 <!doctype html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TaskBoard — PDO &amp; SQLite</title>
+    <title>TaskBoard — Filtre &amp; Service</title>
     <style>
         body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; }
         .error { background: #fee2e2; color: #991b1b; padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
-        form.create { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+        form.create, form.filter { display: flex; gap: .5rem; margin-bottom: 1.25rem; }
         form.create input[type="text"] { flex: 1; padding: .5rem; }
+        select, button { padding: .45rem .7rem; }
         ul { list-style: none; padding: 0; }
         li { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid #e5e7eb; }
         .done { text-decoration: line-through; color: #6b7280; }
     </style>
 </head>
 <body>
-    <h1>TaskBoard (SQLite)</h1>
+    <h1>TaskBoard</h1>
 
     <?php if ($errors !== []): ?>
         <div class="error">
@@ -109,8 +122,18 @@ $tasks = $repository->all();
         <button type="submit">Ajouter</button>
     </form>
 
+    <form class="filter" method="get" action="/">
+        <label for="status">Filtre :</label>
+        <select id="status" name="status">
+            <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Toutes</option>
+            <option value="todo" <?= $status === 'todo' ? 'selected' : '' ?>>À faire</option>
+            <option value="done" <?= $status === 'done' ? 'selected' : '' ?>>Terminées</option>
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+
     <?php if ($tasks === []): ?>
-        <p>Aucune tâche enregistrée.</p>
+        <p>Aucune tâche pour ce filtre.</p>
     <?php else: ?>
         <ul>
             <?php foreach ($tasks as $row): ?>
