@@ -16,7 +16,7 @@
 
 • TP N°7 : schema.sql ; bootstrap.php ; bin/init-db.php ; src/TaskRepository.php ; bin/database-demo.php
 
-• TP N°8 :
+• TP N°8 : public/index.php
 
 
 ## *Notes utiles*
