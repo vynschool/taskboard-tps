@@ -16,7 +16,26 @@ final class TaskRepository
      */
     public function all(): array
     {
-        $stmt = $this->pdo->query('SELECT id, title, done, created_at FROM task ORDER BY id DESC');
+        return $this->matching(null);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function matching(?bool $done): array
+    {
+        if ($done === null) {
+            $stmt = $this->pdo->query('SELECT id, title, done, created_at FROM task ORDER BY id DESC');
+
+            return $stmt->fetchAll();
+        }
+
+        $stmt = $this->pdo->prepare(
+            'SELECT id, title, done, created_at FROM task WHERE done = :done ORDER BY id DESC'
+        );
+        $stmt->execute([
+            'done' => $done ? 1 : 0,
+        ]);
 
         return $stmt->fetchAll();
     }
