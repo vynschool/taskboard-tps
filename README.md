@@ -18,6 +18,7 @@
 
 • TP N°8 : public/index.php
 
+• TP N°9 : src/TaskRepository.php ; src/TaskService.php ; public/index.php et la traduction des valeurs HTTP all / todo / done vers null / false / true dans TaskService::list().
 
 ## *Notes utiles*
 
