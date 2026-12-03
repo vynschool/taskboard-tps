@@ -1,4 +1,4 @@
-# Journal de suvi
+# Journal de suivi
 
 ## *Fichiers*
 
@@ -12,7 +12,7 @@
 
 • TP N°5 : src/Task.php ; bin/demo.php
 
-• TP N°6 :
+• TP N°6 : composer.json ; composer.lock ; .gitignore ; bin/demo.php
 
 • TP N°7 :
 
