@@ -10,7 +10,7 @@
 
 • TP N°4 : public/form.php
 
-• TP N°5 :
+• TP N°5 : src/Task.php ; bin/demo.php
 
 • TP N°6 :
 
